@@ -3,6 +3,10 @@ import { notFound } from 'next/navigation';
 import { CRAFT_PRODUCTS } from '@/data/catalog';
 import { ProductDetailClient } from '@/components/ProductDetailClient';
 
+export function generateStaticParams() {
+  return CRAFT_PRODUCTS.map((product) => ({ slug: product.slug }));
+}
+
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = CRAFT_PRODUCTS.find((p) => p.slug === slug);

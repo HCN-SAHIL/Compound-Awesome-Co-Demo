@@ -6,6 +6,10 @@ import { CRAFT_PRODUCTS, MAKERS } from '@/data/catalog';
 import { ProductCard } from '@/components/ProductCard';
 import { FounderSpotlight } from '@/components/FounderSpotlight';
 
+export function generateStaticParams() {
+  return MAKERS.map((maker) => ({ slug: maker.slug }));
+}
+
 export default async function MakerProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const maker = MAKERS.find((m) => m.slug === slug);

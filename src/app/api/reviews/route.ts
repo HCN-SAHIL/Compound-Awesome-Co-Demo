@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+
+export const dynamic = 'force-static';
 import { COLLECTOR_REVIEWS, CollectorReview } from '@/data/catalog';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isAllowedAdminEmail } from '@/lib/auth/admin-guard';

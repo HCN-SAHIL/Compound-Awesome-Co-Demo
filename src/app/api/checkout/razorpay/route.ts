@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-static';
 import { z } from 'zod';
 import {
   createSupabaseServerClient,
