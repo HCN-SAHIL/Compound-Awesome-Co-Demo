@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { Sparkles, Pause, Play, Maximize2, X } from 'lucide-react';
+import { Sparkles, Pause, Play, Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface SpotlightShot {
   id: string;
@@ -108,18 +108,30 @@ const FOUNDER_SHOTS: SpotlightShot[] = [
 
 export function FounderSpotlight() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [prevIdx, setPrevIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [lightboxShot, setLightboxShot] = useState<SpotlightShot | null>(null);
+
+  const selectSlide = (nextIdx: number) => {
+    setActiveIdx((current) => {
+      setPrevIdx(current);
+      return nextIdx;
+    });
+  };
 
   useEffect(() => {
     if (!autoPlay) return;
     const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % FOUNDER_SHOTS.length);
+      setActiveIdx((prev) => {
+        setPrevIdx(prev);
+        return (prev + 1) % FOUNDER_SHOTS.length;
+      });
     }, 3800);
     return () => clearInterval(timer);
   }, [autoPlay]);
 
   const active = FOUNDER_SHOTS[activeIdx];
+  const previous = FOUNDER_SHOTS[prevIdx];
 
   return (
     <div className="mt-10 bg-parchment-50 border-[3px] border-comic-ink shadow-[8px_8px_0px_0px_var(--comic-shadow)] overflow-hidden">
@@ -133,7 +145,7 @@ export function FounderSpotlight() {
             Neerav · Founder &amp; Craftsman at CACo.
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setAutoPlay((v) => !v)}
@@ -154,14 +166,24 @@ export function FounderSpotlight() {
       </div>
 
       {/* Main Spotlight Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-5 sm:p-7 items-center comic-halftone">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-5 items-center comic-halftone">
         {/* Featured Animated Stage */}
         <div className="lg:col-span-5">
           <div
             onClick={() => setLightboxShot(active)}
-            className="group relative cursor-pointer border-[3px] border-comic-ink bg-[#0D0F18] shadow-[6px_6px_0px_0px_#D90429] overflow-hidden"
+            className="group relative cursor-pointer border-[3px] border-comic-ink bg-[#0D0F18] shadow-[5px_5px_0px_0px_#D90429] overflow-hidden"
           >
-            <div className="aspect-[3/4] overflow-hidden relative">
+            <div className="aspect-[4/3] max-h-72 overflow-hidden relative">
+              {previous.id !== active.id && (
+                <Image
+                  src={previous.image}
+                  alt={previous.title}
+                  width={700}
+                  height={930}
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              )}
               <Image
                 key={active.id}
                 src={active.image}
@@ -169,15 +191,46 @@ export function FounderSpotlight() {
                 width={700}
                 height={930}
                 sizes="(max-width: 1024px) 100vw, 40vw"
-                className="w-full h-full object-cover comic-kenburns"
+                className="relative w-full h-full object-cover carousel-burn"
+              />
+              <div
+                key={`fx-${active.id}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 carousel-burn-ember"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
               <span className="absolute top-3 left-3 bg-brass-400 text-[#0D0F18] border-2 border-[#0D0F18] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase shadow-[2px_2px_0px_0px_#0D0F18]">
                 {active.tag}
               </span>
-              <span className="absolute top-3 right-3 bg-black/70 text-white p-1.5 border border-white/40 opacity-80 group-hover:opacity-100">
-                <Maximize2 className="w-3.5 h-3.5" />
-              </span>
+              <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAutoPlay(false);
+                    selectSlide((activeIdx - 1 + FOUNDER_SHOTS.length) % FOUNDER_SHOTS.length);
+                  }}
+                  aria-label="Previous slide"
+                  className="bg-black/75 hover:bg-brass-400 hover:text-[#0D0F18] text-white p-1.5 border border-white/40 transition-colors"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAutoPlay(false);
+                    selectSlide((activeIdx + 1) % FOUNDER_SHOTS.length);
+                  }}
+                  aria-label="Next slide"
+                  className="bg-black/75 hover:bg-brass-400 hover:text-[#0D0F18] text-white p-1.5 border border-white/40 transition-colors"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+                <span className="bg-black/70 text-white p-1.5 border border-white/40 opacity-80 group-hover:opacity-100">
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </span>
+              </div>
               <div className="absolute bottom-0 inset-x-0 p-4 text-white space-y-1">
                 <h3 className="font-comic text-2xl sm:text-3xl tracking-wide text-brass-400">{active.title}</h3>
                 <p className="text-xs text-slate-200 leading-relaxed">{active.caption}</p>
@@ -202,7 +255,10 @@ export function FounderSpotlight() {
 
           {/* Flowing Marquee Strip 1 */}
           <div className="overflow-hidden py-2">
-            <div className="flex gap-4 w-max comic-marquee hover:[animation-play-state:paused]">
+            <div
+              className="flex gap-4 pr-4 w-max comic-marquee hover:[animation-play-state:paused]"
+              style={!autoPlay ? { animationPlayState: 'paused' } : undefined}
+            >
               {[...FOUNDER_SHOTS, ...FOUNDER_SHOTS].map((shot, i) => {
                 const realIdx = i % FOUNDER_SHOTS.length;
                 const isSelected = realIdx === activeIdx;
@@ -211,7 +267,7 @@ export function FounderSpotlight() {
                     key={`${shot.id}-${i}`}
                     type="button"
                     onClick={() => {
-                      setActiveIdx(realIdx);
+                      selectSlide(realIdx);
                       setAutoPlay(false);
                     }}
                     className={`w-36 sm:w-40 shrink-0 text-left border-[2.5px] border-comic-ink bg-parchment-50 overflow-hidden transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 ${

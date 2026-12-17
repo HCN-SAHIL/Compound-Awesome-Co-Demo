@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import {
   CRAFT_CATEGORIES,
   CRAFT_PRODUCTS,
@@ -19,6 +19,21 @@ export default function ShopPage() {
   const [kind, setKind] = useState<'all' | ProductKind>('all');
   const [fulfilment, setFulfilment] = useState<'all' | FulfilmentType>('all');
   const [query, setQuery] = useState('');
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const [pillStyle, setPillStyle] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+
+  useEffect(() => {
+    const container = tabsRef.current;
+    if (!container) return;
+    const activeBtn = container.querySelector<HTMLElement>('[data-active="true"]');
+    if (!activeBtn) return;
+    setPillStyle({
+      left: activeBtn.offsetLeft,
+      top: activeBtn.offsetTop,
+      width: activeBtn.offsetWidth,
+      height: activeBtn.offsetHeight,
+    });
+  }, [category]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,6 +56,12 @@ export default function ShopPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-rust-600 hover:underline decoration-2"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to Home
+      </Link>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b-[3px] border-comic-ink">
         <div>
           <span className="guild-stamp">Workshop Catalogue</span>
@@ -68,13 +89,26 @@ export default function ShopPage() {
         </div>
       </div>
 
-      {/* Craft Category Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Craft Category Tabs with Fluid Sliding Pill */}
+      <div ref={tabsRef} className="relative flex flex-wrap gap-2">
+        {pillStyle && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bg-brass-400 border-2 border-comic-ink shadow-[3px_3px_0px_0px_var(--comic-shadow)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              left: pillStyle.left,
+              top: pillStyle.top,
+              width: pillStyle.width,
+              height: pillStyle.height,
+            }}
+          />
+        )}
         <button
+          data-active={category === 'All'}
           onClick={() => setCategory('All')}
-          className={`px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors ${
+          className={`relative z-10 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors ${
             category === 'All'
-              ? 'bg-brass-400 text-[#0D0F18] border-comic-ink font-bold shadow-[3px_3px_0px_0px_var(--comic-shadow)]'
+              ? 'border-transparent text-[#0D0F18] font-bold'
               : 'bg-parchment-50 text-iron-900 border-comic-ink hover:bg-parchment-200'
           }`}
         >
@@ -85,10 +119,11 @@ export default function ShopPage() {
           return (
             <button
               key={c.name}
+              data-active={active}
               onClick={() => setCategory(c.name)}
-              className={`px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors ${
+              className={`relative z-10 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors ${
                 active
-                  ? 'bg-brass-400 text-[#0D0F18] border-comic-ink font-bold shadow-[3px_3px_0px_0px_var(--comic-shadow)]'
+                  ? 'border-transparent text-[#0D0F18] font-bold'
                   : 'bg-parchment-50 text-iron-900 border-comic-ink hover:bg-parchment-200'
               }`}
             >
@@ -156,8 +191,14 @@ export default function ShopPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {filtered.map((product, idx) => (
+            <div
+              key={`${product.id}-${category}-${makerSlug}-${kind}-${fulfilment}-${query}`}
+              className="catalog-stack-item"
+              style={{ animationDelay: `${Math.min(idx * 65, 520)}ms` }}
+            >
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       )}

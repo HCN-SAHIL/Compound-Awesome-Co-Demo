@@ -1,13 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { CraftProduct, MAKERS, formatPaise } from '@/data/catalog';
 import { useCart } from './CartProvider';
 
 export function ProductCard({ product }: { product: CraftProduct }) {
   const maker = MAKERS.find((m) => m.slug === product.makerSlug);
   const { addItem } = useCart();
+  const [justAdded, setJustAdded] = useState(false);
 
   return (
     <Link href={`/shop/${product.slug}`} className="workshop-card group flex flex-col overflow-hidden">
@@ -78,10 +81,22 @@ export function ProductCard({ product }: { product: CraftProduct }) {
                 },
                 1,
               );
+              setJustAdded(true);
+              window.setTimeout(() => setJustAdded(false), 1100);
             }}
-            className="font-comic text-base tracking-wider uppercase bg-rust-600 text-white border-2 border-comic-ink px-3 py-1 shadow-[2px_2px_0px_0px_var(--comic-shadow)] hover:bg-rust-500 transition-colors"
+            className={`font-comic text-base tracking-wider uppercase border-2 border-comic-ink px-3 py-1 shadow-[2px_2px_0px_0px_var(--comic-shadow)] transition-colors inline-flex items-center gap-1 ${
+              justAdded
+                ? 'bg-emerald-400 text-[#0D0F18] cart-pop'
+                : 'bg-rust-600 text-white hover:bg-rust-500'
+            }`}
           >
-            Add to Cart
+            {justAdded ? (
+              <>
+                <Check className="w-4 h-4" /> Added!
+              </>
+            ) : (
+              'Add to Cart'
+            )}
           </button>
         </div>
       </div>

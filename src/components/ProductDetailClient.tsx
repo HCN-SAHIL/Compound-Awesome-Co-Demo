@@ -14,6 +14,7 @@ export function ProductDetailClient({ product }: { product: CraftProduct }) {
   const [activeImage, setActiveImage] = useState(0);
   const [finish, setFinish] = useState(product.finishes[0]);
   const [qty, setQty] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
 
   const maker = MAKERS.find((m) => m.slug === product.makerSlug);
 
@@ -151,7 +152,7 @@ export function ProductDetailClient({ product }: { product: CraftProduct }) {
 
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
               addItem(
                 {
                   productId: product.id,
@@ -163,12 +164,24 @@ export function ProductDetailClient({ product }: { product: CraftProduct }) {
                   image: product.images[0],
                 },
                 qty
-              )
-            }
-            className="workshop-btn-primary flex-1"
+              );
+              setJustAdded(true);
+              window.setTimeout(() => setJustAdded(false), 1100);
+            }}
+            className={`workshop-btn-primary flex-1 ${
+              justAdded ? '!bg-emerald-400 !text-[#0D0F18] cart-pop' : ''
+            }`}
           >
-            {product.kind === 'digital' ? <Download className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
-            Add to Cart
+            {justAdded ? (
+              <>
+                <Check className="w-4 h-4" /> Added to Cart!
+              </>
+            ) : (
+              <>
+                {product.kind === 'digital' ? <Download className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
+                Add to Cart
+              </>
+            )}
           </button>
         </div>
 

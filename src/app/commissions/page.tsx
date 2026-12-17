@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Upload, FileCheck2, AlertCircle, Hammer } from 'lucide-react';
+import Link from 'next/link';
+import { Upload, FileCheck2, AlertCircle, Hammer, ArrowLeft } from 'lucide-react';
 import { validateUploadFile } from '@/lib/upload-validation';
 import { ModelPreviewSlot } from '@/components/ModelPreviewSlot';
 import { createWhatsAppCommissionLink } from '@/lib/whatsapp';
@@ -47,6 +48,12 @@ export default function CommissionsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-rust-600 hover:underline decoration-2"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to Home
+      </Link>
       <div className="border-b-[3px] border-comic-ink pb-6 space-y-2">
         <span className="guild-stamp">
           <Hammer className="w-3.5 h-3.5" /> Bespoke Forge Commissions

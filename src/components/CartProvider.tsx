@@ -21,6 +21,8 @@ interface CartContextValue {
   updateQty: (productId: string, finish: string, qty: number) => void;
   removeItem: (productId: string, finish: string) => void;
   clearCart: () => void;
+  lastAddedAt: number;
+  lastRemovedAt: number;
   totalItems: number;
   subtotalPaise: number;
 }
@@ -31,6 +33,8 @@ const STORAGE_KEY = 'cac_workshop_satchel_v1';
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [lastAddedAt, setLastAddedAt] = useState(0);
+  const [lastRemovedAt, setLastRemovedAt] = useState(0);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -64,7 +68,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { ...item, quantity: qty }];
     });
-    setIsOpen(true);
+    setLastAddedAt(Date.now());
   };
 
   const updateQty = (productId: string, finish: string, qty: number) => {
@@ -79,6 +83,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const removeItem = (productId: string, finish: string) => {
     setItems((prev) => prev.filter((i) => !(i.productId === productId && i.finish === finish)));
+    setLastRemovedAt(Date.now());
   };
 
   const clearCart = () => setItems([]);
@@ -88,7 +93,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ items, isOpen, setIsOpen, addItem, updateQty, removeItem, clearCart, totalItems, subtotalPaise }}
+      value={{ items, isOpen, setIsOpen, addItem, updateQty, removeItem, clearCart, lastAddedAt, lastRemovedAt, totalItems, subtotalPaise }}
     >
       {children}
     </CartContext.Provider>

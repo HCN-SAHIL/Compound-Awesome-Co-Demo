@@ -3,13 +3,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, Menu, X, Moon, Sun } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useCart } from './CartProvider';
+import { ThemeFireBurnOverlay } from './ThemeFireBurnOverlay';
 
 export function Navbar() {
-  const { totalItems, setIsOpen } = useCart();
+  const { totalItems, setIsOpen, lastAddedAt, lastRemovedAt } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [fireBurn, setFireBurn] = useState<{ key: number; from: 'dark' | 'light' } | null>(null);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -21,11 +23,21 @@ export function Navbar() {
     });
   }, []);
 
+  const handleBurnDone = useCallback(() => {
+    setFireBurn(null);
+  }, []);
+
   const toggleTheme = () => {
+    const prevTheme = darkMode ? 'dark' : 'light';
     const next = !darkMode;
     setDarkMode(next);
     document.documentElement.classList.toggle('dark', next);
     localStorage.setItem('cac_theme', next ? 'dark' : 'light');
+
+    setFireBurn((prev) => ({
+      key: (prev?.key ?? 0) + 1,
+      from: prevTheme,
+    }));
   };
 
   return (
@@ -49,6 +61,9 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-7 font-mono text-xs font-bold uppercase tracking-[0.14em] text-iron-900">
+          <Link href="/" className="hover:text-rust-600 hover:underline decoration-[3px] underline-offset-4 transition-colors">
+            Home
+          </Link>
           <Link href="/shop" className="hover:text-rust-600 hover:underline decoration-[3px] underline-offset-4 transition-colors">
             Catalogue
           </Link>
@@ -79,8 +94,11 @@ export function Navbar() {
           </button>
 
           <button
+            key={`nav-cart-${lastAddedAt}-${lastRemovedAt}`}
             onClick={() => setIsOpen(true)}
-            className="inline-flex items-center gap-2 border-[2.5px] border-comic-ink bg-brass-400 px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0D0F18] shadow-[3px_3px_0px_0px_var(--comic-shadow)] hover:bg-brass-300 hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all"
+            className={`inline-flex items-center gap-2 border-[2.5px] border-comic-ink bg-brass-400 px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0D0F18] shadow-[3px_3px_0px_0px_var(--comic-shadow)] hover:bg-brass-300 hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all ${
+              lastAddedAt || lastRemovedAt ? 'cart-pop' : ''
+            }`}
             aria-label="Open workshop cart"
           >
             <ShoppingBag className="w-4 h-4 text-rust-600" />
@@ -106,6 +124,13 @@ export function Navbar() {
           aria-label="Mobile navigation"
           className="lg:hidden border-t-[3px] border-comic-ink bg-parchment-100 px-4 py-4 space-y-2.5 font-mono text-xs font-bold uppercase tracking-[0.16em] shadow-[0_6px_0_0_var(--comic-shadow)]"
         >
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            className="block border-[2.5px] border-comic-ink bg-parchment-50 px-3.5 py-2.5 text-iron-900 shadow-[3px_3px_0px_0px_var(--comic-shadow)] hover:bg-brass-400 hover:text-[#0D0F18] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all"
+          >
+            Home
+          </Link>
           <Link
             href="/shop"
             onClick={() => setMobileOpen(false)}
@@ -142,6 +167,14 @@ export function Navbar() {
             Guide
           </Link>
         </nav>
+      )}
+
+      {fireBurn && (
+        <ThemeFireBurnOverlay
+          key={fireBurn.key}
+          fromTheme={fireBurn.from}
+          onDone={handleBurnDone}
+        />
       )}
     </header>
   );

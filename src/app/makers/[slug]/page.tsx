@@ -16,6 +16,10 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <div className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-iron-700">
+        <Link href="/" className="hover:text-rust-600">
+          Home
+        </Link>{' '}
+        /{' '}
         <Link href="/makers" className="hover:text-rust-600">
           Craftsman
         </Link>{' '}
@@ -76,34 +80,41 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
 
       {maker.isOwner && <FounderSpotlight />}
 
-      {/* Resume-Like Craftsman Dossier */}
+      {/* Compact Collapsible Resume-Like Craftsman Dossier */}
       {maker.resume && (
-        <section className="space-y-6">
-          <div className="border-b-[3px] border-comic-ink pb-3 flex items-center gap-3">
-            <Briefcase className="w-6 h-6 text-rust-600" />
-            <h2 className="font-comic text-3xl sm:text-4xl text-iron-900">Craftsman Resume &amp; Capabilities</h2>
-          </div>
+        <details className="border-[3px] border-comic-ink bg-parchment-50 shadow-[5px_5px_0px_0px_var(--comic-shadow)] group">
+          <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-3 bg-parchment-200 border-b-2 border-comic-ink/20 hover:bg-brass-400/30 transition-colors">
+            <div className="flex items-center gap-3">
+              <Briefcase className="w-5 h-5 text-rust-600" />
+              <h2 className="font-comic text-2xl sm:text-3xl text-iron-900">
+                Craftsman Resume &amp; Capabilities
+              </h2>
+            </div>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-rust-600">
+              Toggle Resume ▾
+            </span>
+          </summary>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-8 space-y-5">
-              <div className="stitched-panel space-y-2">
+          <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="bg-parchment-100 border-2 border-comic-ink p-4 space-y-1.5">
                 <span className="makers-mark">Profile Summary</span>
-                <p className="text-sm sm:text-base text-iron-800 leading-relaxed pt-1">{maker.resume.summary}</p>
+                <p className="text-sm text-iron-800 leading-relaxed pt-1">{maker.resume.summary}</p>
               </div>
 
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {maker.resume.experience.map((exp) => (
-                  <div key={exp.role} className="stitched-panel space-y-3">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-dashed border-comic-ink/25 pb-2">
+                  <div key={exp.role} className="bg-parchment-100 border-2 border-comic-ink p-4 space-y-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-1 border-b border-dashed border-comic-ink/25 pb-2">
                       <div>
-                        <h3 className="font-comic text-2xl text-iron-900">{exp.role}</h3>
-                        <p className="font-mono text-xs font-bold text-patina-600">{exp.org}</p>
+                        <h3 className="font-comic text-xl text-iron-900">{exp.role}</h3>
+                        <p className="font-mono text-[11px] font-bold text-patina-600">{exp.org}</p>
                       </div>
-                      <span className="bg-brass-400 text-[#0D0F18] border-2 border-[#0D0F18] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+                      <span className="bg-brass-400 text-[#0D0F18] border border-[#0D0F18] px-2 py-0.5 font-mono text-[9px] font-bold uppercase">
                         {exp.period}
                       </span>
                     </div>
-                    <ul className="space-y-1.5 text-sm text-iron-800 list-disc pl-5">
+                    <ul className="space-y-1 text-xs text-iron-800 list-disc pl-4">
                       {exp.highlights.map((h) => (
                         <li key={h}>{h}</li>
                       ))}
@@ -113,16 +124,16 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
               </div>
             </div>
 
-            <div className="lg:col-span-4 space-y-5">
-              <div className="stitched-panel space-y-3">
+            <div className="lg:col-span-4 space-y-4">
+              <div className="bg-parchment-100 border-2 border-comic-ink p-4 space-y-2.5">
                 <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-rust-600">
                   <Wrench className="w-4 h-4" /> Core Skills
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {maker.resume.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="bg-parchment-200 border-2 border-comic-ink px-2.5 py-1 font-mono text-[11px] font-bold text-iron-900"
+                      className="bg-parchment-200 border border-comic-ink px-2 py-0.5 font-mono text-[10px] font-bold text-iron-900"
                     >
                       {skill}
                     </span>
@@ -130,11 +141,11 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
                 </div>
               </div>
 
-              <div className="stitched-panel space-y-3">
+              <div className="bg-parchment-100 border-2 border-comic-ink p-4 space-y-2">
                 <span className="makers-mark">Bench Stack &amp; Tools</span>
-                <ul className="space-y-1.5 font-mono text-xs text-iron-800 pt-1">
+                <ul className="space-y-1 font-mono text-[11px] text-iron-800 pt-1">
                   {maker.resume.tools.map((tool) => (
-                    <li key={tool} className="flex items-center gap-2">
+                    <li key={tool} className="flex items-center gap-1.5">
                       <span className="text-rust-600 font-bold">▸</span> {tool}
                     </li>
                   ))}
@@ -142,18 +153,18 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
               </div>
             </div>
           </div>
-        </section>
+        </details>
       )}
 
-      {/* Cosplay Showcase */}
+      {/* Compact Cosplay Showcase */}
       {maker.cosplayShowcase && maker.cosplayShowcase.length > 0 && (
-        <section className="space-y-6">
-          <div className="border-b-[3px] border-comic-ink pb-3 flex items-center gap-3">
-            <Sparkles className="w-6 h-6 text-rust-600" />
-            <h2 className="font-comic text-3xl sm:text-4xl text-iron-900">Cosplay Showcase</h2>
+        <section className="space-y-4">
+          <div className="border-b-[3px] border-comic-ink pb-2.5 flex items-center gap-3">
+            <Sparkles className="w-5 h-5 text-rust-600" />
+            <h2 className="font-comic text-2xl sm:text-3xl text-iron-900">Cosplay Showcase</h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">
             {maker.cosplayShowcase.map((item) => (
               <div key={item.title} className="workshop-card overflow-hidden flex flex-col">
                 <div className="aspect-[4/3] bg-parchment-200 border-b-[3px] border-comic-ink">

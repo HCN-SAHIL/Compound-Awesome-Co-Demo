@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { X, Plus, Minus, Trash2, ArrowRight } from 'lucide-react';
@@ -9,8 +10,18 @@ import { createWhatsAppOrderLink } from '@/lib/whatsapp';
 
 export function CartDrawer() {
   const { items, isOpen, setIsOpen, updateQty, removeItem, subtotalPaise } = useCart();
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const triggerRemove = (productId: string, finish: string) => {
+    const key = `${productId}-${finish}`;
+    setRemovingKey(key);
+    window.setTimeout(() => {
+      removeItem(productId, finish);
+      setRemovingKey((prev) => (prev === key ? null : prev));
+    }, 250);
+  };
 
   const freeShippingThreshold = 199900;
   const remaining = Math.max(0, freeShippingThreshold - subtotalPaise);
@@ -57,10 +68,15 @@ export function CartDrawer() {
               </div>
             </div>
           ) : (
-            items.map((item) => (
+            items.map((item) => {
+              const key = `${item.productId}-${item.finish}`;
+              const isRemoving = removingKey === key;
+              return (
               <div
-                key={`${item.productId}-${item.finish}`}
-                className="flex gap-4 bg-parchment-50 border-[2.5px] border-comic-ink p-3 shadow-[4px_4px_0px_0px_var(--comic-shadow)]"
+                key={key}
+                className={`flex gap-4 bg-parchment-50 border-[2.5px] border-comic-ink p-3 shadow-[4px_4px_0px_0px_var(--comic-shadow)] ${
+                  isRemoving ? 'cart-removing' : ''
+                }`}
               >
                 <Image
                   src={item.image}
@@ -74,8 +90,8 @@ export function CartDrawer() {
                   <div className="flex justify-between gap-2">
                     <h3 className="font-comic text-lg tracking-wide text-iron-900 truncate">{item.name}</h3>
                     <button
-                      onClick={() => removeItem(item.productId, item.finish)}
-                      className="text-iron-700 hover:text-rust-600"
+                      onClick={() => triggerRemove(item.productId, item.finish)}
+                      className="text-iron-700 hover:text-rust-600 transition-transform hover:scale-110"
                       aria-label="Remove item"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -87,7 +103,13 @@ export function CartDrawer() {
                   <div className="mt-3 flex items-center justify-between">
                     <div className="inline-flex items-center border-2 border-comic-ink bg-parchment-100">
                       <button
-                        onClick={() => updateQty(item.productId, item.finish, item.quantity - 1)}
+                        onClick={() => {
+                          if (item.quantity <= 1) {
+                            triggerRemove(item.productId, item.finish);
+                          } else {
+                            updateQty(item.productId, item.finish, item.quantity - 1);
+                          }
+                        }}
                         className="p-1.5 hover:bg-brass-400 hover:text-[#0D0F18] transition-colors"
                         aria-label="Decrease quantity"
                       >
@@ -108,7 +130,8 @@ export function CartDrawer() {
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
 

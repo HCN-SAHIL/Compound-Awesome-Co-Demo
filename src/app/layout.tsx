@@ -5,7 +5,9 @@ import { CartProvider } from '@/components/CartProvider';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
+import { FloatingCart } from '@/components/FloatingCart';
 import { PromoWheelPopup } from '@/components/PromoWheelPopup';
+import { ScrollBuildAnimator } from '@/components/ScrollBuildAnimator';
 
 const bangers = Bangers({ weight: '400', subsets: ['latin'], variable: '--font-bangers' });
 const jetBrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono' });
@@ -24,7 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartProvider>
           <Navbar />
           <CartDrawer />
+          <FloatingCart />
           <PromoWheelPopup />
+          <ScrollBuildAnimator />
           <main className="flex-1">{children}</main>
           <Footer />
         </CartProvider>

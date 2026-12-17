@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Camera, Maximize2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Camera, Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface LookbookEntry {
   id: string;
@@ -101,7 +101,10 @@ const LOOKBOOK_ENTRIES: LookbookEntry[] = [
 
 export function LookbookSection() {
   const [isOpen, setIsOpen] = useState(false);
+  const [slideIdx, setSlideIdx] = useState(0);
   const [activeShot, setActiveShot] = useState<LookbookEntry | null>(null);
+
+  const currentSlide = LOOKBOOK_ENTRIES[slideIdx];
 
   return (
     <section id="lookbook" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -140,9 +143,69 @@ export function LookbookSection() {
           </button>
         </div>
 
-        {/* Collapsible Lookbook Grid */}
+        {/* Collapsible Lookbook Carousel + Grid */}
         {isOpen ? (
-          <div className="p-5 sm:p-7 comic-halftone">
+          <div className="p-5 sm:p-7 comic-halftone space-y-6">
+            {/* Featured Burn Carousel */}
+            <div className="bg-[#0D0F18] border-[3px] border-comic-ink shadow-[6px_6px_0px_0px_#D90429] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <div className="md:col-span-5 relative aspect-[4/3] overflow-hidden border-2 border-brass-400 bg-black">
+                <Image
+                  key={currentSlide.id}
+                  src={currentSlide.image}
+                  alt={currentSlide.title}
+                  width={700}
+                  height={525}
+                  sizes="(max-width: 768px) 100vw, 40vw"
+                  className="w-full h-full object-cover carousel-burn"
+                />
+                <div
+                  key={`lb-fx-${currentSlide.id}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 carousel-burn-ember"
+                />
+                <span className="absolute top-2.5 left-2.5 bg-brass-400 text-[#0D0F18] border border-black px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                  {currentSlide.badge}
+                </span>
+              </div>
+
+              <div className="md:col-span-7 space-y-4 text-white">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-brass-400">
+                    Frame {slideIdx + 1} of {LOOKBOOK_ENTRIES.length}
+                  </span>
+                </div>
+
+                <h3 className="font-comic text-3xl sm:text-4xl text-brass-400 tracking-wide">
+                  {currentSlide.title}
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">{currentSlide.subtitle}</p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setSlideIdx((prev) => (prev - 1 + LOOKBOOK_ENTRIES.length) % LOOKBOOK_ENTRIES.length)}
+                    className="inline-flex items-center gap-1 border-2 border-brass-400 bg-slate-900 hover:bg-brass-400 hover:text-[#0D0F18] px-3 py-1.5 font-mono text-xs font-bold uppercase transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" /> Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSlideIdx((prev) => (prev + 1) % LOOKBOOK_ENTRIES.length)}
+                    className="inline-flex items-center gap-1 border-2 border-brass-400 bg-brass-400 text-[#0D0F18] hover:bg-rust-600 hover:text-white px-3 py-1.5 font-mono text-xs font-bold uppercase transition-colors"
+                  >
+                    Next <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveShot(currentSlide)}
+                    className="inline-flex items-center gap-1 border border-white/40 px-3 py-1.5 font-mono text-xs font-bold uppercase text-slate-200 hover:bg-white/10 transition-colors"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" /> Zoom
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {LOOKBOOK_ENTRIES.map((item) => (
                 <button

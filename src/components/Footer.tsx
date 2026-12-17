@@ -48,6 +48,7 @@ export function Footer() {
         <div className="space-y-3">
           <h4 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-brass-400">Workshop</h4>
           <ul className="space-y-2 text-sm text-slate-300">
+            <li><Link href="/" className="hover:text-brass-400 transition-colors">Home</Link></li>
             <li><Link href="/shop" className="hover:text-brass-400 transition-colors">Catalogue</Link></li>
             <li><Link href="/commissions" className="hover:text-brass-400 transition-colors">Request Custom Commission</Link></li>
             <li><Link href="/makers" className="hover:text-brass-400 transition-colors">Craftsman Profile</Link></li>

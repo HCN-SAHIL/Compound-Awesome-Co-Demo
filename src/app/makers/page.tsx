@@ -1,10 +1,17 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { MAKERS, CRAFT_PRODUCTS } from '@/data/catalog';
 
 export default function MakersPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-rust-600 hover:underline decoration-2"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to Home
+      </Link>
       <div className="border-b-[3px] border-comic-ink pb-6 space-y-2">
         <span className="guild-stamp">Craftsman</span>
         <h1 className="font-comic text-4xl sm:text-5xl text-iron-900 pt-1">

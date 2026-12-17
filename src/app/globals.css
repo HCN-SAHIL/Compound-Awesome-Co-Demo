@@ -74,12 +74,30 @@
     background-color: var(--bg-panel);
     border: 3px solid var(--comic-border);
     box-shadow: 6px 6px 0px 0px var(--comic-shadow);
-    @apply transition-all duration-200 ease-out;
+    translate: 0 var(--parallax-y, 0px);
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    position: relative;
+    @apply transition-[box-shadow,scale,translate] duration-200 ease-out;
+  }
+
+  .workshop-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--glare-opacity, 0);
+    background: radial-gradient(
+      280px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+      rgba(255, 209, 0, 0.16),
+      transparent 70%
+    );
+    transition: opacity 0.2s ease;
   }
 
   .workshop-card:hover {
     box-shadow: 9px 9px 0px 0px #d90429;
-    @apply -translate-x-0.5 -translate-y-0.5;
+    scale: 1.02;
+    @apply -translate-x-0.5 -translate-y-1;
   }
 
   /* Story / Spec Comic Panel */
@@ -87,14 +105,21 @@
     background-color: var(--bg-panel);
     border: 3px solid var(--comic-border);
     box-shadow: 5px 5px 0px 0px var(--comic-shadow);
-    @apply p-6;
+    translate: 0 var(--parallax-y, 0px);
+    @apply p-6 transition-all duration-200 ease-out;
+  }
+
+  .stitched-panel:hover {
+    scale: 1.015;
+    box-shadow: 7px 7px 0px 0px var(--comic-shadow);
   }
 
   /* Primary Superhero Action Button — unified comic lettering & ink frame */
   .workshop-btn-primary {
     border: 3px solid var(--comic-border);
     box-shadow: 4px 4px 0px 0px var(--comic-shadow);
-    @apply inline-flex items-center justify-center gap-2 bg-rust-600 text-white px-6 py-3 font-comic text-lg tracking-wider uppercase hover:bg-rust-500 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] transition-all duration-150;
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+    @apply inline-flex items-center justify-center gap-2 bg-rust-600 text-white px-6 py-3 font-comic text-lg tracking-wider uppercase hover:bg-rust-500 active:translate-x-[2px] active:translate-y-[2px] transition-[background-color,box-shadow,translate] duration-150;
   }
 
   .workshop-btn-primary:hover {
@@ -105,7 +130,8 @@
   .workshop-btn-secondary {
     border: 3px solid var(--comic-border);
     box-shadow: 4px 4px 0px 0px var(--comic-shadow);
-    @apply inline-flex items-center justify-center gap-2 bg-brass-400 text-[#0D0F18] px-6 py-3 font-comic text-lg tracking-wider uppercase hover:bg-brass-300 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] transition-all duration-150;
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+    @apply inline-flex items-center justify-center gap-2 bg-brass-400 text-[#0D0F18] px-6 py-3 font-comic text-lg tracking-wider uppercase hover:bg-brass-300 active:translate-x-[2px] active:translate-y-[2px] transition-[background-color,box-shadow,translate] duration-150;
   }
 
   .workshop-btn-secondary:hover {
@@ -190,8 +216,230 @@
   animation: comicKenBurns 4.2s ease-out forwards;
 }
 
+/* Liquid Carousel Transition */
+@keyframes carouselLiquidReveal {
+  0% {
+    clip-path: circle(8% at 50% 50%);
+    filter: blur(8px) saturate(1.35);
+    transform: scale(1.12);
+  }
+  45% {
+    clip-path: ellipse(62% 52% at 48% 52%);
+    filter: blur(2px) saturate(1.15);
+    transform: scale(1.04);
+  }
+  100% {
+    clip-path: ellipse(125% 125% at 50% 50%);
+    filter: blur(0px) saturate(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes carouselLiquidSheen {
+  0% {
+    opacity: 0.75;
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(140%) skewX(-18deg);
+  }
+}
+
+.carousel-liquid {
+  animation: carouselLiquidReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.carousel-liquid-sheen {
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.35), rgba(255, 255, 255, 0.45), transparent);
+  animation: carouselLiquidSheen 0.9s ease-out forwards;
+}
+
+/* Burn / Forge-Ember Carousel Transition */
+@keyframes carouselBurnReveal {
+  0% {
+    clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+    filter: brightness(1.9) contrast(1.4) sepia(0.75) hue-rotate(-18deg);
+    transform: scale(1.08);
+  }
+  45% {
+    clip-path: polygon(0% 28%, 100% 12%, 100% 100%, 0% 100%);
+    filter: brightness(1.25) contrast(1.2) sepia(0.25);
+    transform: scale(1.03);
+  }
+  100% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    filter: brightness(1) contrast(1) sepia(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes carouselBurnEmber {
+  0% {
+    opacity: 0.95;
+    transform: translateY(30%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+.carousel-burn {
+  animation: carouselBurnReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.carousel-burn-ember {
+  background: linear-gradient(0deg, rgba(217, 4, 41, 0.65) 0%, rgba(255, 209, 0, 0.5) 38%, transparent 80%);
+  mix-blend-mode: screen;
+  animation: carouselBurnEmber 0.85s ease-out forwards;
+}
+
+@keyframes buildPanelReveal {
+  0% {
+    opacity: 0;
+    scale: 0.92;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.scroll-build-ready {
+  opacity: 0;
+  scale: 0.92;
+}
+
+.scroll-build-visible {
+  animation: buildPanelReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes catalogStackBuild {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.92) rotate(-1.5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.015) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.catalog-stack-item {
+  animation: catalogStackBuild 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cartAddPop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.14) rotate(-2deg); }
+  65% { transform: scale(0.96) rotate(1deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes cartAddedToast {
+  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+  20% { opacity: 1; transform: translateY(0) scale(1.03); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+}
+
+.cart-pop {
+  animation: cartAddPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cart-toast {
+  animation: cartAddedToast 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cartItemRemove {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(40px) scale(0.92);
+  }
+}
+
+.cart-removing {
+  animation: cartItemRemove 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.comic-skeleton {
+  background: linear-gradient(90deg, var(--bg-cream) 25%, var(--bg-panel) 50%, var(--bg-cream) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes splitMaskReveal {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  100% {
+    clip-path: inset(0 0 0% 0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.split-mask-reveal {
+  animation: splitMaskReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes routeCurtainWipe {
+  0% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0.95;
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+.route-curtain {
+  animation: routeCurtainWipe 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes liquidBlobMorph {
+  0%, 100% {
+    border-radius: 42% 58% 64% 36% / 44% 38% 62% 56%;
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    border-radius: 62% 38% 44% 56% / 58% 60% 40% 42%;
+    transform: translate(12px, -10px) scale(1.06);
+  }
+  66% {
+    border-radius: 36% 64% 52% 48% / 40% 52% 48% 60%;
+    transform: translate(-10px, 8px) scale(0.96);
+  }
+}
+
+.liquid-blob {
+  animation: liquidBlobMorph 5.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .comic-marquee, .comic-kenburns {
+  .comic-marquee, .comic-kenburns, .carousel-liquid, .carousel-liquid-sheen, .carousel-burn, .carousel-burn-ember, .scroll-build-visible, .catalog-stack-item, .cart-pop, .cart-toast, .cart-removing, .comic-skeleton, .split-mask-reveal, .route-curtain, .liquid-blob {
     animation: none !important;
+  }
+  .scroll-build-ready {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

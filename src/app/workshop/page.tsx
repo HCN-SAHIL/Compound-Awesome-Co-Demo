@@ -1,10 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Hammer, Flame, Wrench, ArrowRight } from 'lucide-react';
+import { Hammer, Flame, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function WorkshopPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-rust-600 hover:underline decoration-2"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to Home
+      </Link>
       <div className="border-b-[3px] border-comic-ink pb-6 space-y-3">
         <span className="guild-stamp">
           <Hammer className="w-3.5 h-3.5" /> The Workshop Story

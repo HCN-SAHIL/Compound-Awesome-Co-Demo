@@ -1,255 +1,165 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ShieldCheck, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Trash2 } from 'lucide-react';
 import { useCart } from '@/components/CartProvider';
 import { formatPaise } from '@/data/catalog';
 import { createWhatsAppOrderLink } from '@/lib/whatsapp';
 
 export default function CheckoutPage() {
-  const { items, subtotalPaise, clearCart } = useCart();
-  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'cod'>('razorpay');
-  const [loading, setLoading] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const { items, subtotalPaise, clearCart, removeItem } = useCart();
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
 
-  const [form, setForm] = useState({
-    customerEmail: '',
-    customerPhone: '',
-    recipientName: '',
-    line1: '',
-    city: '',
-    state: '',
-    postalCode: '',
-  });
+  const triggerRemove = (productId: string, finish: string) => {
+    const key = `${productId}-${finish}`;
+    setRemovingKey(key);
+    window.setTimeout(() => {
+      removeItem(productId, finish);
+      setRemovingKey((prev) => (prev === key ? null : prev));
+    }, 250);
+  };
 
   const shippingPaise = subtotalPaise >= 199900 || subtotalPaise === 0 ? 0 : 12000;
   const totalPaise = subtotalPaise + shippingPaise;
-
-  const handleCheckout = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (items.length === 0) return;
-
-    setLoading(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
-
-    try {
-      const idempotencyKey = `cac-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      const res = await fetch('/api/checkout/razorpay', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          idempotencyKey,
-          paymentMethod,
-          customerEmail: form.customerEmail,
-          customerPhone: form.customerPhone,
-          shippingAddress: {
-            recipientName: form.recipientName,
-            line1: form.line1,
-            city: form.city,
-            state: form.state,
-            postalCode: form.postalCode,
-          },
-          items: items.map((i) => ({
-            productId: i.productId,
-            quantity: i.quantity,
-          })),
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Unable to create order');
-      }
-
-      clearCart();
-      setStatusMsg(
-        `Order ${data.order?.order_number ?? ''} created (${
-          paymentMethod === 'cod' ? 'Cash on Delivery confirmed' : 'Razorpay order initialized'
-        }).`
-      );
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Checkout error');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const whatsappOrderUrl = createWhatsAppOrderLink(items);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-      <Link
-        href="/shop"
-        className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-iron-700 hover:text-rust-600"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Workshop
-      </Link>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+      <div className="flex flex-wrap items-center gap-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-rust-600 hover:underline decoration-2"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+        </Link>
+        <Link
+          href="/shop"
+          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-iron-700 hover:text-rust-600"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Catalogue
+        </Link>
+      </div>
 
-      <h1 className="font-serif text-3xl font-bold text-iron-900 border-b-[3px] border-comic-ink pb-4">
-        Workshop Dispatch &amp; Checkout
-      </h1>
+      <div className="border-b-[3px] border-comic-ink pb-4 space-y-1">
+        <span className="guild-stamp">WhatsApp-First Checkout</span>
+        <h1 className="font-comic text-4xl sm:text-5xl text-iron-900">
+          Direct WhatsApp Order &amp; Payment
+        </h1>
+      </div>
 
-      {statusMsg && (
-        <div className="bg-patina-500/10 border border-patina-600 p-5 font-mono text-sm text-iron-900">
-          {statusMsg}
-        </div>
-      )}
-      {errorMsg && (
-        <div className="bg-rust-600/10 border border-rust-600 p-5 font-mono text-sm text-rust-800">
-          {errorMsg}
-        </div>
-      )}
-
-      {items.length === 0 && !statusMsg ? (
-        <div className="workshop-card p-8 text-center space-y-4">
-          <p className="font-serif text-xl text-iron-900">Your satchel is empty.</p>
+      {items.length === 0 ? (
+        <div className="workshop-card p-8 text-center space-y-4 bg-parchment-50">
+          <p className="font-comic text-2xl text-iron-900">Your cart is empty.</p>
           <Link href="/shop" className="workshop-btn-primary">
             Browse Ready-Made Bench
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Product Details */}
           <div className="lg:col-span-7 bg-parchment-50 border-[3px] border-comic-ink shadow-[5px_5px_0px_0px_var(--comic-shadow)] p-6 space-y-4">
-            <h2 className="font-serif text-xl font-bold text-iron-900">Shipping Coordinates</h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input
-                required
-                placeholder="Recipient Full Name"
-                value={form.recipientName}
-                onChange={(e) => setForm({ ...form, recipientName: e.target.value })}
-                className="bg-parchment-100 border-2 border-comic-ink px-3.5 py-2.5 text-sm text-iron-900"
-              />
-              <input
-                required
-                placeholder="Phone (+91...)"
-                value={form.customerPhone}
-                onChange={(e) => setForm({ ...form, customerPhone: e.target.value })}
-                className="bg-parchment-100 border-2 border-comic-ink px-3.5 py-2.5 text-sm text-iron-900"
-              />
+            <div className="flex items-center justify-between border-b-2 border-comic-ink pb-3">
+              <h2 className="font-comic text-2xl text-iron-900">
+                Selected Pieces ({items.reduce((sum, i) => sum + i.quantity, 0)})
+              </h2>
+              <button
+                type="button"
+                onClick={clearCart}
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-rust-600 hover:underline"
+              >
+                Clear Cart
+              </button>
             </div>
 
-            <input
-              required
-              type="email"
-              placeholder="Email for tracking & invoice"
-              value={form.customerEmail}
-              onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
-              className="w-full bg-parchment-100 border-2 border-comic-ink px-3.5 py-2.5 text-sm text-iron-900"
-            />
-
-            <input
-              required
-              placeholder="Street Address / Landmark"
-              value={form.line1}
-              onChange={(e) => setForm({ ...form, line1: e.target.value })}
-              className="w-full bg-parchment-100 border-2 border-comic-ink px-3.5 py-2.5 text-sm text-iron-900"
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <input
-                required
-                placeholder="City"
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="bg-parchment-100 border-2 border-comic-ink px-3.5 py-2.5 text-sm text-iron-900"
-              />
-              <input
-                required
-                placeholder="State"
-                value={form.state}
-                onChange={(e) => setForm({ ...form, state: e.target.value })}
-                className="bg-parchment-100 border-2 border-comic-ink px-3.5 py-2.5 text-sm text-iron-900"
-              />
-              <input
-                required
-                placeholder="PIN Code"
-                value={form.postalCode}
-                onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-                className="bg-parchment-100 border-2 border-comic-ink px-3.5 py-2.5 text-sm text-iron-900"
-              />
-            </div>
-
-            <div className="pt-4 space-y-2">
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-iron-800">Payment Method</p>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('razorpay')}
-                  className={`p-3 border font-mono text-xs uppercase tracking-wider ${
-                    paymentMethod === 'razorpay'
-                      ? 'bg-brass-400 text-[#0D0F18] border-comic-ink font-bold shadow-[3px_3px_0px_0px_var(--comic-shadow)]'
-                      : 'bg-parchment-100 text-iron-900 border-comic-ink hover:bg-parchment-200'
+            <div className="space-y-4">
+              {items.map((item) => {
+                const key = `${item.productId}-${item.finish}`;
+                return (
+                <div
+                  key={key}
+                  className={`flex gap-4 border-2 border-comic-ink bg-parchment-100 p-3 shadow-[3px_3px_0px_0px_var(--comic-shadow)] ${
+                    removingKey === key ? 'cart-removing' : ''
                   }`}
                 >
-                  Razorpay (UPI / Card)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('cod')}
-                  className={`p-3 border font-mono text-xs uppercase tracking-wider ${
-                    paymentMethod === 'cod'
-                      ? 'bg-brass-400 text-[#0D0F18] border-comic-ink font-bold shadow-[3px_3px_0px_0px_var(--comic-shadow)]'
-                      : 'bg-parchment-100 text-iron-900 border-comic-ink hover:bg-parchment-200'
-                  }`}
-                >
-                  Cash on Delivery
-                </button>
-              </div>
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    width={120}
+                    height={120}
+                    sizes="72px"
+                    className="w-18 h-18 object-cover border-2 border-comic-ink shrink-0"
+                  />
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-comic text-xl text-iron-900 truncate">{item.name}</h3>
+                      <button
+                        type="button"
+                        onClick={() => triggerRemove(item.productId, item.finish)}
+                        className="text-iron-700 hover:text-rust-600 transition-transform hover:scale-110"
+                        aria-label={`Remove ${item.name}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-patina-600">
+                      SKU: {item.sku} · Finish: {item.finish}
+                    </p>
+                    <div className="flex items-center justify-between pt-1 font-mono text-xs text-iron-800">
+                      <span>
+                        Qty: <strong>{item.quantity}</strong> × {formatPaise(item.unitPricePaise)}
+                      </span>
+                      <span className="text-sm font-bold text-iron-900">
+                        {formatPaise(item.unitPricePaise * item.quantity)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                );
+              })}
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-parchment-50 border-[3px] border-comic-ink shadow-[5px_5px_0px_0px_var(--comic-shadow)] p-6 space-y-4 h-fit">
-            <h2 className="font-serif text-xl font-bold text-iron-900">Satchel Ledger</h2>
-            <div className="space-y-3 border-b-[3px] border-comic-ink pb-4">
-              {items.map((item) => (
-                <div key={`${item.productId}-${item.finish}`} className="flex justify-between text-sm">
-                  <div>
-                    <p className="font-medium text-iron-900">
-                      {item.name} × {item.quantity}
-                    </p>
-                    <p className="font-mono text-[10px] text-brass-600 uppercase">{item.finish}</p>
-                  </div>
-                  <span className="font-mono">{formatPaise(item.unitPricePaise * item.quantity)}</span>
-                </div>
-              ))}
-            </div>
+          {/* Direct WhatsApp Payment Box */}
+          <div className="lg:col-span-5 bg-parchment-50 border-[3px] border-comic-ink shadow-[5px_5px_0px_0px_var(--comic-shadow)] p-6 space-y-5">
+            <h2 className="font-comic text-2xl text-iron-900 border-b-2 border-comic-ink pb-2">
+              Pay Directly via WhatsApp
+            </h2>
 
-            <div className="space-y-2 font-mono text-xs">
-              <div className="flex justify-between">
-                <span>Merchandise (GST Incl.)</span>
+            <p className="text-sm text-iron-700 leading-relaxed">
+              No lengthy forms required. Click below to send your complete product list, SKUs, finishes, and quantities directly to our workshop on WhatsApp—we&apos;ll confirm stock, shipping, and share UPI / payment details right there.
+            </p>
+
+            <div className="space-y-2 border-y-2 border-dashed border-comic-ink/30 py-4 font-mono text-xs">
+              <div className="flex justify-between text-iron-800">
+                <span>Merchandise Subtotal</span>
                 <span>{formatPaise(subtotalPaise)}</span>
               </div>
-              <div className="flex justify-between">
-                <span>Crate Shipping</span>
-                <span>{shippingPaise === 0 ? 'Complimentary' : formatPaise(shippingPaise)}</span>
+              <div className="flex justify-between text-iron-800">
+                <span>Estimated Shipping</span>
+                <span>{shippingPaise === 0 ? 'FREE' : formatPaise(shippingPaise)}</span>
               </div>
-              <div className="flex justify-between text-base font-bold pt-2 border-t-2 border-comic-ink/30 text-iron-900">
-                <span>Total</span>
+              <div className="flex justify-between text-base font-bold text-iron-900 pt-2 border-t border-comic-ink/20">
+                <span>Estimated Total</span>
                 <span>{formatPaise(totalPaise)}</span>
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="workshop-btn-primary w-full">
-              {loading ? 'Processing...' : 'Confirm & Place Order'}
-            </button>
-
             <a
-              href={createWhatsAppOrderLink(items)}
+              href={whatsappOrderUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="workshop-btn-secondary w-full text-center block"
+              className="workshop-btn-primary w-full justify-center text-center"
             >
-              Order via WhatsApp (+91 77382 60440) →
+              <MessageCircle className="w-5 h-5" /> Pay &amp; Order via WhatsApp (+91 77382 60440) →
             </a>
 
-            <p className="font-mono text-[10px] text-iron-700 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-patina-600" />
-              Server-verified totals &amp; HMAC-signed Razorpay checkout
+            <p className="font-mono text-[10px] text-iron-700 text-center">
+              All selected product names, SKUs, options, quantities, and totals are prefilled automatically.
             </p>
           </div>
-        </form>
+        </div>
       )}
     </div>
   );
