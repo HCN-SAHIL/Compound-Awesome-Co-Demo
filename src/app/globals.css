@@ -44,11 +44,13 @@
     background-color: var(--bg-page);
     color: var(--text-ink);
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-page);
     color: var(--text-ink);
+    overflow-x: clip;
     background-image:
       radial-gradient(var(--halftone-dot) 1.1px, transparent 1.1px),
       linear-gradient(180deg, rgba(255, 209, 0, 0.03) 0%, rgba(0, 85, 204, 0.03) 100%);

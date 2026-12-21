@@ -75,7 +75,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-slate-800 py-5 px-4 text-center font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+      <div className="border-t border-slate-800 pt-5 pb-24 sm:pb-5 px-4 text-center font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
         © {new Date().getFullYear()} Compound Awesome Co. · Crafted with Iron, Resin &amp; Patience
       </div>
     </footer>

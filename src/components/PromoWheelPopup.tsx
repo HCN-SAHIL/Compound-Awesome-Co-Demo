@@ -215,14 +215,14 @@ export function PromoWheelPopup({
     <>
       {/* Bottom-Left Floating Stack: Superman Founder Icon + Coupon/Spin Launcher */}
       {!open && (
-        <div className="fixed bottom-5 left-5 z-40 flex flex-col items-start gap-2.5">
+        <div className="fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 flex flex-col items-start gap-2">
           <Link
             href="/makers/compound-awesome-forge"
             aria-label="Open Founder Resume and Portfolio"
             title="Founder Resume & Portfolio"
-            className="group inline-flex items-center gap-2"
+            className="group relative inline-flex items-center"
           >
-            <span className="relative w-11 h-11 rounded-full border-[3px] border-comic-ink bg-[#0055CC] shadow-[3px_3px_0px_0px_var(--comic-shadow)] overflow-hidden transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1 group-hover:rotate-3 group-hover:shadow-[5px_5px_0px_0px_#D90429]">
+            <span className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[3px] border-comic-ink bg-[#0055CC] shadow-[3px_3px_0px_0px_var(--comic-shadow)] overflow-hidden transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1 group-hover:rotate-3 group-hover:shadow-[5px_5px_0px_0px_#D90429]">
               <Image
                 src="/images/founder-portrait.jpg"
                 alt="Founder Superman Showcase"
@@ -232,7 +232,7 @@ export function PromoWheelPopup({
                 className="w-full h-full object-cover"
               />
             </span>
-            <span className="opacity-0 -translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 bg-[#0D0F18] text-brass-400 border-2 border-comic-ink px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider shadow-[3px_3px_0px_0px_var(--comic-shadow)] whitespace-nowrap">
+            <span className="hidden sm:block absolute left-13 top-1/2 -translate-y-1/2 opacity-0 -translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 bg-[#0D0F18] text-brass-400 border-2 border-comic-ink px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider shadow-[3px_3px_0px_0px_var(--comic-shadow)] whitespace-nowrap">
               Founder Portfolio &amp; Resume →
             </span>
           </Link>
@@ -240,10 +240,10 @@ export function PromoWheelPopup({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2 border-[3px] border-comic-ink bg-brass-400 px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#0D0F18] shadow-[4px_4px_0px_0px_var(--comic-shadow)] hover:bg-brass-300 hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all"
+            className="inline-flex items-center gap-1.5 sm:gap-2 border-[3px] border-comic-ink bg-brass-400 px-2.5 py-1.5 sm:px-3.5 sm:py-2 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#0D0F18] shadow-[3px_3px_0px_0px_var(--comic-shadow)] sm:shadow-[4px_4px_0px_0px_var(--comic-shadow)] hover:bg-brass-300 hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all whitespace-nowrap"
             aria-label="Open Spin the Wheel promotion"
           >
-            <Gift className="w-4 h-4 text-rust-600" />
+            <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rust-600 shrink-0" />
             <span>{wonSegment ? `Code: ${wonSegment.code}` : 'Spin & Save'}</span>
           </button>
         </div>

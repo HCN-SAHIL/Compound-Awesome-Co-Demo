@@ -41,7 +41,8 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-parchment-50 border-b-[3px] border-comic-ink transition-colors">
+    <>
+      <header className="fixed top-0 inset-x-0 z-40 bg-parchment-50 border-b-[3px] border-comic-ink transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3 group shrink-0">
           <Image
@@ -119,7 +120,7 @@ export function Navbar() {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="lg:hidden border-t-[3px] border-comic-ink bg-parchment-100 px-4 py-4 space-y-2.5 font-mono text-xs font-bold uppercase tracking-[0.16em] shadow-[0_6px_0_0_var(--comic-shadow)]"
+          className="lg:hidden border-t-[3px] border-comic-ink bg-parchment-100 px-4 py-4 space-y-2.5 font-mono text-xs font-bold uppercase tracking-[0.16em] shadow-[0_6px_0_0_var(--comic-shadow)] max-h-[calc(100dvh-67px)] overflow-y-auto"
         >
           <Link
             href="/"
@@ -184,5 +185,7 @@ export function Navbar() {
         />
       )}
     </header>
+    <div className="h-[67px] shrink-0" aria-hidden="true" />
+    </>
   );
 }
