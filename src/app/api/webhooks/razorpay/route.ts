@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 import { createSupabaseServiceClient } from '@/lib/supabase/server';
 import { getRazorpayClient, verifyRazorpayWebhookSignature } from '@/lib/razorpay';
 

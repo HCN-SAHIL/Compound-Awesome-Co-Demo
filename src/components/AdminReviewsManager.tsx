@@ -88,26 +88,39 @@ export function AdminReviewsManager() {
   const moveReview = async (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
     if (target < 0 || target >= reviews.length) return;
+    const prev = reviews;
     const next = [...reviews];
     [next[idx], next[target]] = [next[target], next[idx]];
     setReviews(next);
-    await fetch('/api/reviews', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'reorder', orderIds: next.map((r) => r.id) }),
-    });
-    setStatus('Review order updated.');
+    setError(null);
+    setStatus(null);
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'reorder', orderIds: next.map((r) => r.id) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to reorder reviews');
+      setStatus('Review order updated.');
+    } catch (err) {
+      setReviews(prev);
+      setError(err instanceof Error ? err.message : 'Unable to reorder reviews');
+    }
   };
 
   const handleDelete = async (id: string) => {
     setBusy(true);
+    setError(null);
+    setStatus(null);
     try {
       const res = await fetch(`/api/reviews?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       const data = await res.json();
-      if (res.ok) {
-        setReviews(data.reviews);
-        setStatus('Review removed.');
-      }
+      if (!res.ok) throw new Error(data.error || 'Failed to remove review');
+      setReviews(data.reviews);
+      setStatus('Review removed.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to remove review');
     } finally {
       setBusy(false);
     }

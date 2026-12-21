@@ -1,4 +1,6 @@
+import { createServerClient, type SetAllCookies } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
+import { getSupabaseConfig } from '@/lib/supabase/config';
 
 interface RequestWindow {
   count: number;
@@ -45,16 +47,16 @@ function isRateLimited(key: string, limit: number, windowMs: number): boolean {
   return false;
 }
 
-export function proxy(request: NextRequest) {
-  const response = NextResponse.next();
-
+function applySecurityHeaders(response: NextResponse) {
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+}
 
+export async function proxy(request: NextRequest) {
   const key = getClientKey(request);
   const limited = request.nextUrl.pathname.startsWith('/api/')
     ? isRateLimited(`api:${key}`, 120, 60 * 1000)
@@ -69,10 +71,32 @@ export function proxy(request: NextRequest) {
           'Retry-After': '600',
           'X-Content-Type-Options': 'nosniff',
         },
-      },
+      }
     );
   }
 
+  let response = NextResponse.next({ request });
+
+  const cfg = getSupabaseConfig();
+  if (cfg.ok) {
+    const supabase = createServerClient(cfg.url, cfg.anonKey, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookiesToSet: Parameters<SetAllCookies>[0]) => {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          );
+        },
+      },
+    });
+
+    // Refresh the Supabase auth session so Server Components (/admin) receive valid cookies
+    await supabase.auth.getUser().catch(() => {});
+  }
+
+  applySecurityHeaders(response);
   return response;
 }
 

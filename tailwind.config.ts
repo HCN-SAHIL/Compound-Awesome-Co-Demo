@@ -49,10 +49,10 @@ const config: Config = {
         },
       },
       fontFamily: {
-        comic: ['var(--font-comic)', 'Impact', 'Arial Black', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Impact', 'Arial Black', 'sans-serif'],
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-mono)', 'monospace'],
+        comic: ['var(--font-comic)', 'Georgia', 'serif'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'Arial', 'sans-serif'],
+        mono: ['var(--font-mono)', 'Consolas', 'monospace'],
       },
       backgroundImage: {
         'workshop-grid':

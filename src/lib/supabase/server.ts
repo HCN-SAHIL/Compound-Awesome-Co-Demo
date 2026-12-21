@@ -2,47 +2,46 @@ import { createServerClient } from '@supabase/ssr';
 import type { SetAllCookies } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { getSupabaseConfig } from './config';
 
 export function isSupabaseConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  return getSupabaseConfig().ok;
 }
 
 export function isSupabaseServiceConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const cfg = getSupabaseConfig();
+  return Boolean(cfg.ok && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
 }
 
 export async function createSupabaseServerClient() {
-  if (!isSupabaseConfigured()) {
+  const cfg = getSupabaseConfig();
+  if (!cfg.ok) {
     return null;
   }
   const cookieStore = await cookies();
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet: Parameters<SetAllCookies>[0]) => {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {
-            // Safe no-op in Server Components
-          }
-        },
+  return createServerClient(cfg.url, cfg.anonKey, {
+    cookies: {
+      getAll: () => cookieStore.getAll(),
+      setAll: (cookiesToSet: Parameters<SetAllCookies>[0]) => {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options)
+          );
+        } catch {
+          // Safe no-op in Server Components; session cookies are refreshed in src/proxy.ts
+        }
       },
-    }
-  );
+    },
+  });
 }
 
 export function createSupabaseServiceClient() {
-  if (!isSupabaseServiceConfigured()) {
-    throw new Error('SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is missing.');
+  const cfg = getSupabaseConfig();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!cfg.ok || !serviceKey) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY or valid NEXT_PUBLIC_SUPABASE_URL is missing.');
   }
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } }
-  );
+  return createClient(cfg.url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }

@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { COLLECTOR_REVIEWS, CollectorReview } from '@/data/catalog';
 
 export function ReviewsSection() {
@@ -32,12 +31,6 @@ export function ReviewsSection() {
             From Cosplayers &amp; Collectors
           </h2>
         </div>
-        <Link
-          href="/admin"
-          className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-rust-600 hover:underline decoration-2"
-        >
-          Manage Reviews (Admin) →
-        </Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">

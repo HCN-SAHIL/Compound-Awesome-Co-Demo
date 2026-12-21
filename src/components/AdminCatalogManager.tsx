@@ -59,7 +59,16 @@ export function AdminCatalogManager() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.products) setProducts(d.products);
-        if (d?.makers) setMakers(d.makers);
+        if (d?.makers) {
+          setMakers(d.makers);
+          const f = (d.makers as MakerProfile[]).find((m) => m.isOwner) ?? d.makers[0];
+          if (f) {
+            setCTitle(f.title);
+            setCLocation(f.location);
+            setCStory(f.story);
+            setCExtUrl(f.externalProfileUrl ?? '');
+          }
+        }
       })
       .catch(() => {});
   }, []);
@@ -154,26 +163,39 @@ export function AdminCatalogManager() {
   const moveProduct = async (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
     if (target < 0 || target >= products.length) return;
+    const prev = products;
     const next = [...products];
     [next[idx], next[target]] = [next[target], next[idx]];
     setProducts(next);
-    await fetch('/api/catalog', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'product_reorder', orderIds: next.map((p) => p.id) }),
-    });
-    setStatus('Product display order updated.');
+    setError(null);
+    setStatus(null);
+    try {
+      const res = await fetch('/api/catalog', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'product_reorder', orderIds: next.map((p) => p.id) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unable to reorder products');
+      setStatus('Product display order updated.');
+    } catch (err) {
+      setProducts(prev);
+      setError(err instanceof Error ? err.message : 'Unable to reorder products');
+    }
   };
 
   const handleDeleteProduct = async (id: string) => {
     setBusy(true);
+    setError(null);
+    setStatus(null);
     try {
       const res = await fetch(`/api/catalog?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       const data = await res.json();
-      if (res.ok) {
-        setProducts(data.products);
-        setStatus('Product removed.');
-      }
+      if (!res.ok) throw new Error(data.error || 'Unable to remove product');
+      setProducts(data.products);
+      setStatus('Product removed.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to remove product');
     } finally {
       setBusy(false);
     }

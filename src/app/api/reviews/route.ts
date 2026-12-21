@@ -1,43 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-export const dynamic = 'force-static';
 import { COLLECTOR_REVIEWS, CollectorReview } from '@/data/catalog';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { isAllowedAdminEmail } from '@/lib/auth/admin-guard';
+import { verifyAdminApi } from '@/lib/auth/admin-guard';
+import { createSupabaseServiceClient, isSupabaseServiceConfigured } from '@/lib/supabase/server';
+
+export const dynamic = 'force-dynamic';
 
 let memoryReviews: CollectorReview[] = [...COLLECTOR_REVIEWS];
 
-async function verifyAdminApi() {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return { ok: false as const, status: 503, error: 'Authentication service not configured.' };
+interface DbReviewRow {
+  id: string;
+  reviewer_name: string;
+  reviewer_handle: string | null;
+  title: string | null;
+  body: string;
+  media_url: string | null;
+}
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return { ok: false as const, status: 401, error: 'Sign in required.' };
-  if (!isAllowedAdminEmail(user.email)) {
-    return { ok: false as const, status: 403, error: 'Access restricted to authorized admin email.' };
-  }
-
-  const { data: roleRow } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .eq('role', 'admin')
-    .maybeSingle();
-
-  if (!roleRow) return { ok: false as const, status: 403, error: 'Admin role required.' };
-  return { ok: true as const, user };
+function mapDbRowToReview(row: DbReviewRow): CollectorReview {
+  return {
+    id: row.id,
+    collector: row.reviewer_name,
+    city: row.reviewer_handle || 'India',
+    item: row.title || 'Custom Build',
+    quote: row.body,
+    image: row.media_url || '/images/review-pratham.jpg',
+  };
 }
 
 export async function GET() {
-  return NextResponse.json({ reviews: memoryReviews });
+  if (isSupabaseServiceConfigured()) {
+    try {
+      const adminDb = createSupabaseServiceClient();
+      const { data, error } = await adminDb
+        .from('reviews')
+        .select('id, reviewer_name, reviewer_handle, title, body, media_url')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        return NextResponse.json({ reviews: data.map(mapDbRowToReview), source: 'supabase' });
+      }
+    } catch {
+      // Fall back to static/memory reviews if table not created or empty
+    }
+  }
+
+  return NextResponse.json({ reviews: memoryReviews, source: 'memory' });
 }
 
 export async function POST(req: NextRequest) {
   const auth = await verifyAdminApi();
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (!auth.ok) return NextResponse.json({ error: auth.error, reason: auth.reason }, { status: auth.status });
 
   try {
     const body = await req.json();
@@ -54,6 +67,43 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Image is too large (max ~3 MB).' }, { status: 400 });
     }
 
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const adminDb = createSupabaseServiceClient();
+        const { data: inserted, error: insertErr } = await adminDb
+          .from('reviews')
+          .insert({
+            user_id: auth.user.id,
+            reviewer_name: collector,
+            reviewer_handle: city,
+            rating: 5,
+            title: item,
+            body: quote,
+            media_url: image,
+            is_published: true,
+          })
+          .select('id, reviewer_name, reviewer_handle, title, body, media_url')
+          .single();
+
+        if (!insertErr && inserted) {
+          const { data: allRows } = await adminDb
+            .from('reviews')
+            .select('id, reviewer_name, reviewer_handle, title, body, media_url')
+            .eq('is_published', true)
+            .order('created_at', { ascending: false });
+
+          if (allRows) {
+            return NextResponse.json(
+              { review: mapDbRowToReview(inserted), reviews: allRows.map(mapDbRowToReview) },
+              { status: 201 }
+            );
+          }
+        }
+      } catch {
+        // Fallback to memory below
+      }
+    }
+
     const created: CollectorReview = { id: `rev-${Date.now()}`, collector, city, item, quote, image };
     memoryReviews = [created, ...memoryReviews];
     return NextResponse.json({ review: created, reviews: memoryReviews }, { status: 201 });
@@ -64,7 +114,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   const auth = await verifyAdminApi();
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (!auth.ok) return NextResponse.json({ error: auth.error, reason: auth.reason }, { status: auth.status });
 
   try {
     const body = await req.json();
@@ -78,6 +128,24 @@ export async function PATCH(req: NextRequest) {
     }
 
     const id = String(body.id || '');
+    if (isSupabaseServiceConfigured() && /^[0-9a-f-]{36}$/i.test(id)) {
+      try {
+        const adminDb = createSupabaseServiceClient();
+        await adminDb
+          .from('reviews')
+          .update({
+            reviewer_name: body.collector ? String(body.collector).trim() : undefined,
+            reviewer_handle: body.city ? String(body.city).trim() : undefined,
+            title: body.item ? String(body.item).trim() : undefined,
+            body: body.quote ? String(body.quote).trim() : undefined,
+            media_url: body.image ? String(body.image).trim() : undefined,
+          })
+          .eq('id', id);
+      } catch {
+        // Fallback to memory
+      }
+    }
+
     memoryReviews = memoryReviews.map((r) => {
       if (r.id !== id) return r;
       return {
@@ -97,10 +165,19 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const auth = await verifyAdminApi();
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (!auth.ok) return NextResponse.json({ error: auth.error, reason: auth.reason }, { status: auth.status });
 
   const id = req.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'Review id is required.' }, { status: 400 });
+
+  if (isSupabaseServiceConfigured() && /^[0-9a-f-]{36}$/i.test(id)) {
+    try {
+      const adminDb = createSupabaseServiceClient();
+      await adminDb.from('reviews').delete().eq('id', id);
+    } catch {
+      // Fallback to memory
+    }
+  }
 
   memoryReviews = memoryReviews.filter((r) => r.id !== id);
   return NextResponse.json({ reviews: memoryReviews });

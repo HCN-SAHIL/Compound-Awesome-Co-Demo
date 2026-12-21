@@ -5,6 +5,7 @@ import { CRAFT_CATEGORIES, CRAFT_PRODUCTS, MAKERS } from '@/data/catalog';
 import { ProductCard } from '@/components/ProductCard';
 import { LookbookSection } from '@/components/LookbookSection';
 import { DropEventBanner } from '@/components/DropEventBanner';
+import { HeroPanels } from '@/components/HeroPanels';
 
 export default function HomePage() {
   const featured = CRAFT_PRODUCTS.filter((p) => p.featured).slice(0, 3);
@@ -61,67 +62,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 3-Panel Comic Page Spread */}
-          <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-stretch">
-            <div className="col-span-7 workshop-card comic-float p-2.5 relative flex flex-col justify-between">
-              <div className="relative overflow-hidden border-2 border-comic-ink flex-1">
-                <Image
-                  src="/images/iron-man-mk1.jpg"
-                  alt="Mk. I Hammered Cave-Forge Helm"
-                  width={700}
-                  height={700}
-                  sizes="(max-width: 1024px) 58vw, 360px"
-                  className="w-full h-72 sm:h-80 object-cover"
-                />
-                <span className="absolute top-2 left-2 bg-brass-400 text-[#0D0F18] border-2 border-[#0D0F18] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_#0D0F18]">
-                  Panel 01
-                </span>
-              </div>
-              <div className="pt-2.5 pb-1 px-1 flex justify-between items-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-iron-900">
-                <span>Mk. I Iron-Oxide Helm</span>
-                <span className="bg-rust-600 text-white px-2 py-0.5 border border-comic-ink">Collectibles</span>
-              </div>
-            </div>
-
-            <div className="col-span-5 flex flex-col gap-4">
-              <div className="workshop-card comic-float-delayed p-2 flex-1 flex flex-col justify-between">
-                <div className="relative overflow-hidden border-2 border-comic-ink">
-                  <Image
-                    src="/images/batarang-kit.jpg"
-                    alt="Gunmetal Batarang Armory Set"
-                    width={500}
-                    height={400}
-                    sizes="(max-width: 1024px) 42vw, 260px"
-                    className="w-full h-32 sm:h-36 object-cover"
-                  />
-                  <span className="absolute top-2 left-2 bg-brass-400 text-[#0D0F18] border-2 border-[#0D0F18] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
-                    Panel 02
-                  </span>
-                </div>
-                <p className="pt-2 px-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-iron-900 truncate">
-                  Armory Batarang Kit
-                </p>
-              </div>
-              <div className="workshop-card p-2 flex-1 flex flex-col justify-between">
-                <div className="relative overflow-hidden border-2 border-comic-ink">
-                  <Image
-                    src="/images/custom-showcase.jpg"
-                    alt="Custom workshop showcase"
-                    width={500}
-                    height={400}
-                    sizes="(max-width: 1024px) 42vw, 260px"
-                    className="w-full h-32 sm:h-36 object-cover"
-                  />
-                  <span className="absolute top-2 left-2 bg-[#0055CC] text-white border-2 border-[#0D0F18] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
-                    Panel 03
-                  </span>
-                </div>
-                <p className="pt-2 px-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-iron-900 truncate">
-                  Bespoke Forge Work
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* 3-Panel Comic Page Spread (Editable via Admin Portal) */}
+          <HeroPanels />
         </div>
       </section>
 

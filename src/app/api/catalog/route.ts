@@ -1,52 +1,73 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-export const dynamic = 'force-static';
 import { CRAFT_PRODUCTS, CraftProduct, MAKERS, MakerProfile } from '@/data/catalog';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { isAllowedAdminEmail } from '@/lib/auth/admin-guard';
+import { DEFAULT_HERO_PANELS, type HeroPanel } from '@/data/hero-panels';
+import { verifyAdminApi } from '@/lib/auth/admin-guard';
+import { createSupabaseServiceClient, isSupabaseServiceConfigured } from '@/lib/supabase/server';
+
+export const dynamic = 'force-dynamic';
 
 let memoryProducts: CraftProduct[] = [...CRAFT_PRODUCTS];
 let memoryMakers: MakerProfile[] = [...MAKERS];
+let memoryPanels: HeroPanel[] = [...DEFAULT_HERO_PANELS];
 
-async function verifyAdminApi() {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    return { ok: false as const, status: 503, error: 'Authentication service not configured.' };
+async function tryPersistProductCreate(created: CraftProduct) {
+  if (!isSupabaseServiceConfigured()) return;
+  try {
+    const adminDb = createSupabaseServiceClient();
+    const { data: inserted, error } = await adminDb
+      .from('products')
+      .insert({
+        sku: created.sku,
+        name: created.name,
+        slug: created.slug,
+        short_description: created.shortDescription,
+        description: created.story,
+        selling_price_paise: created.pricePaise,
+        material_default: created.materialDefault,
+        weight_grams: created.weightGrams,
+        kind: created.kind,
+        fulfilment: created.fulfilment,
+        status: 'published',
+      })
+      .select('id')
+      .single();
+
+    if (!error && inserted?.id && created.images[0]) {
+      await adminDb.from('product_media').insert({
+        product_id: inserted.id,
+        storage_path: created.images[0],
+        public_url: created.images[0],
+        alt_text: created.name,
+        sort_order: 0,
+      });
+    }
+  } catch {
+    // Non-fatal fallback if DB schema isn't seeded yet
   }
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) return { ok: false as const, status: 401, error: 'Sign in required.' };
-  if (!isAllowedAdminEmail(user.email)) {
-    return { ok: false as const, status: 403, error: 'Access restricted to authorized admin email.' };
-  }
-  const { data: roleRow } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .eq('role', 'admin')
-    .maybeSingle();
-
-  if (!roleRow) return { ok: false as const, status: 403, error: 'Admin role required.' };
-  return { ok: true as const };
 }
 
 export async function GET() {
-  return NextResponse.json({ products: memoryProducts, makers: memoryMakers });
+  return NextResponse.json({
+    products: memoryProducts,
+    makers: memoryMakers,
+    panels: memoryPanels,
+    persistence: isSupabaseServiceConfigured() ? 'supabase+memory' : 'memory',
+  });
 }
 
 export async function POST(req: NextRequest) {
   const auth = await verifyAdminApi();
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (!auth.ok) return NextResponse.json({ error: auth.error, reason: auth.reason }, { status: auth.status });
 
   try {
     const body = await req.json();
     if (body.type === 'product') {
       const priceRupees = Number(body.priceRupees);
       if (!body.name || !body.category || !Number.isFinite(priceRupees) || priceRupees <= 0 || !body.image) {
-        return NextResponse.json({ error: 'Name, category, positive price, and product photo are required.' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Name, category, positive price, and product photo are required.' },
+          { status: 400 }
+        );
       }
       const slug = String(body.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
       const created: CraftProduct = {
@@ -71,6 +92,7 @@ export async function POST(req: NextRequest) {
         leadTimeDays: body.fulfilment === 'ready' ? '2–3 days' : '7–10 days',
       };
       memoryProducts = [created, ...memoryProducts];
+      await tryPersistProductCreate(created);
       return NextResponse.json({ products: memoryProducts }, { status: 201 });
     }
     return NextResponse.json({ error: 'Unsupported action type.' }, { status: 400 });
@@ -81,7 +103,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   const auth = await verifyAdminApi();
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (!auth.ok) return NextResponse.json({ error: auth.error, reason: auth.reason }, { status: auth.status });
 
   try {
     const body = await req.json();
@@ -95,10 +117,13 @@ export async function PATCH(req: NextRequest) {
           ...p,
           name: body.name ? String(body.name).trim() : p.name,
           category: body.category || p.category,
-          shortDescription: body.shortDescription !== undefined ? String(body.shortDescription).trim() : p.shortDescription,
+          shortDescription:
+            body.shortDescription !== undefined ? String(body.shortDescription).trim() : p.shortDescription,
           story: body.shortDescription !== undefined ? String(body.shortDescription).trim() : p.story,
-          pricePaise: Number.isFinite(priceRupees) && priceRupees > 0 ? Math.round(priceRupees * 100) : p.pricePaise,
-          fulfilment: body.fulfilment === 'ready' || body.fulfilment === 'made_to_order' ? body.fulfilment : p.fulfilment,
+          pricePaise:
+            Number.isFinite(priceRupees) && priceRupees > 0 ? Math.round(priceRupees * 100) : p.pricePaise,
+          fulfilment:
+            body.fulfilment === 'ready' || body.fulfilment === 'made_to_order' ? body.fulfilment : p.fulfilment,
           images: body.image ? [String(body.image), ...p.images.slice(1)] : p.images,
         };
       });
@@ -123,13 +148,28 @@ export async function PATCH(req: NextRequest) {
           title: body.title ? String(body.title).trim() : m.title,
           location: body.location ? String(body.location).trim() : m.location,
           story: body.story ? String(body.story).trim() : m.story,
-          externalProfileUrl: body.externalProfileUrl !== undefined ? String(body.externalProfileUrl).trim() : m.externalProfileUrl,
+          externalProfileUrl:
+            body.externalProfileUrl !== undefined ? String(body.externalProfileUrl).trim() : m.externalProfileUrl,
           portrait: body.portrait ? String(body.portrait) : m.portrait,
           cosplayShowcase: Array.isArray(body.cosplayShowcase) ? body.cosplayShowcase : m.cosplayShowcase,
           wins: Array.isArray(body.wins) ? body.wins : m.wins,
         };
       });
       return NextResponse.json({ makers: memoryMakers });
+    }
+
+    if (body.type === 'panel_update') {
+      const id = String(body.id || '');
+      memoryPanels = memoryPanels.map((panel) => {
+        if (panel.id !== id) return panel;
+        return {
+          ...panel,
+          title: body.title ? String(body.title).trim() : panel.title,
+          badge: body.badge ? String(body.badge).trim() : panel.badge,
+          image: body.image ? String(body.image) : panel.image,
+        };
+      });
+      return NextResponse.json({ panels: memoryPanels });
     }
 
     return NextResponse.json({ error: 'Unsupported patch type.' }, { status: 400 });
@@ -140,7 +180,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const auth = await verifyAdminApi();
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (!auth.ok) return NextResponse.json({ error: auth.error, reason: auth.reason }, { status: auth.status });
 
   const id = req.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'Product id is required.' }, { status: 400 });

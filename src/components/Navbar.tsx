@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ShoppingBag, Menu, X, Moon, Sun } from 'lucide-react';
+import { ShoppingBag, Menu, X, Moon, Sun, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useCart } from './CartProvider';
 import { ThemeFireBurnOverlay } from './ThemeFireBurnOverlay';
@@ -42,9 +42,6 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-parchment-50 border-b-[3px] border-comic-ink transition-colors">
-      <div className="bg-[#0D0F18] text-brass-400 text-[11px] font-mono font-bold tracking-[0.16em] uppercase py-1.5 px-4 text-center border-b-2 border-comic-ink">
-        HANDMADE ENGINEERING · ART · CRAFT · COLLECTIBLES · COSPLAY PROPS — FREE SHIPPING OVER ₹1,999
-      </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3 group shrink-0">
           <Image
@@ -86,11 +83,11 @@ export function Navbar() {
             type="button"
             onClick={toggleTheme}
             className="inline-flex items-center gap-1.5 border-[2.5px] border-comic-ink bg-parchment-200 px-2.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-iron-900 shadow-[3px_3px_0px_0px_var(--comic-shadow)] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all"
-            aria-label={darkMode ? 'Switch to Boomer Mode (Light)' : 'Switch to GenZ Mode (Dark)'}
-            title={darkMode ? 'Back to Boomer Mode (Light)' : 'Go GenZ Mode (Dark)'}
+            aria-label={darkMode ? 'Switch to GenZ Mode (Light)' : 'Switch to Boomer Mode (Dark)'}
+            title={darkMode ? 'Back to GenZ Mode (Light)' : 'Go Boomer Mode (Dark)'}
           >
             {darkMode ? <Sun className="w-4 h-4 text-brass-400" /> : <Moon className="w-4 h-4 text-iron-900" />}
-            <span className="hidden sm:inline">{darkMode ? 'BOOMER' : 'GENZ'}</span>
+            <span className="hidden sm:inline">{darkMode ? 'GENZ' : 'BOOMER'}</span>
           </button>
 
           <button
@@ -166,6 +163,16 @@ export function Navbar() {
           >
             Guide
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              window.dispatchEvent(new Event('cac:replay-intro'));
+            }}
+            className="w-full flex items-center gap-2 border-[2.5px] border-comic-ink bg-[#0D0F18] px-3.5 py-2.5 text-brass-400 shadow-[3px_3px_0px_0px_var(--comic-shadow)] hover:bg-rust-600 hover:text-white hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all uppercase tracking-[0.16em]"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Replay Intro
+          </button>
         </nav>
       )}
 
