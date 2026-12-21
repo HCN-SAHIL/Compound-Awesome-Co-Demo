@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Hammer, Flame, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
+import { ReviewsSection } from '@/components/ReviewsSection';
 
 export default function WorkshopPage() {
   return (
@@ -72,6 +73,41 @@ export default function WorkshopPage() {
           </p>
         </div>
       </div>
+
+      <div className="space-y-4">
+        <div className="border-b-[3px] border-comic-ink pb-3">
+          <span className="guild-stamp">Bench Reels</span>
+          <h2 className="font-comic text-3xl text-iron-900 mt-2">
+            Live Workshop &amp; Finishing Clips
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { src: '/videos/bench-reel-1.mp4', title: 'Bench Build Reel 01' },
+            { src: '/videos/bench-reel-2.mp4', title: 'Bench Build Reel 02' },
+            { src: '/videos/bench-reel-3.mp4', title: 'Bench Build Reel 03' },
+          ].map((reel) => (
+            <div
+              key={reel.src}
+              className="workshop-card overflow-hidden bg-parchment-50 flex flex-col"
+            >
+              <video
+                src={reel.src}
+                controls
+                playsInline
+                muted
+                preload="metadata"
+                className="w-full aspect-[9/14] object-cover bg-black border-b-[3px] border-comic-ink"
+              />
+              <p className="p-3 font-mono text-xs font-bold uppercase tracking-wider text-iron-900">
+                {reel.title}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <ReviewsSection />
 
       <div className="flex flex-wrap gap-4">
         <Link href="/shop" className="workshop-btn-primary">
