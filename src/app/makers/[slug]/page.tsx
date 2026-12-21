@@ -5,6 +5,7 @@ import { Award, Briefcase, Sparkles, Wrench } from 'lucide-react';
 import { CRAFT_PRODUCTS, MAKERS } from '@/data/catalog';
 import { ProductCard } from '@/components/ProductCard';
 import { FounderSpotlight } from '@/components/FounderSpotlight';
+import { FullFrameImage } from '@/components/FullFrameImage';
 
 export function generateStaticParams() {
   return MAKERS.map((maker) => ({ slug: maker.slug }));
@@ -171,8 +172,8 @@ export default async function MakerProfilePage({ params }: { params: Promise<{ s
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">
             {maker.cosplayShowcase.map((item) => (
               <div key={item.title} className="workshop-card overflow-hidden flex flex-col">
-                <div className="aspect-[4/3] bg-parchment-200 border-b-[3px] border-comic-ink">
-                  <Image src={item.image} alt={item.title} width={500} height={375} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="w-full h-full object-cover" />
+                <div className="aspect-[4/3] bg-[#0D0F18] border-b-[3px] border-comic-ink">
+                  <FullFrameImage src={item.image} alt={item.title} width={500} height={375} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw" />
                 </div>
                 <div className="p-4 space-y-1.5 bg-parchment-50 flex-1">
                   <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-patina-600">

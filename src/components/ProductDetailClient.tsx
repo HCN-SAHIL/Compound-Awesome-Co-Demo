@@ -8,6 +8,7 @@ import { CraftProduct, MAKERS, formatPaise } from '@/data/catalog';
 import { createWhatsAppOrderLink } from '@/lib/whatsapp';
 import { useCart } from './CartProvider';
 import { ModelPreviewSlot } from './ModelPreviewSlot';
+import { FullFrameImage } from './FullFrameImage';
 
 export function ProductDetailClient({ product }: { product: CraftProduct }) {
   const { addItem } = useCart();
@@ -23,14 +24,13 @@ export function ProductDetailClient({ product }: { product: CraftProduct }) {
       {/* Gallery + 3D-later slot */}
       <div className="lg:col-span-7 space-y-4">
         <div className="workshop-card p-3 bg-parchment-50">
-          <div className="aspect-[4/3] bg-parchment-200 overflow-hidden border-[3px] border-comic-ink shadow-[5px_5px_0px_0px_var(--comic-shadow)]">
-            <Image
+          <div className="aspect-[4/3] bg-[#0D0F18] overflow-hidden border-[3px] border-comic-ink shadow-[5px_5px_0px_0px_var(--comic-shadow)]">
+            <FullFrameImage
               src={product.images[activeImage]}
               alt={product.name}
               width={1000}
               height={750}
               sizes="(max-width: 1024px) 100vw, 58vw"
-              className="w-full h-full object-cover"
             />
           </div>
         </div>
@@ -45,7 +45,7 @@ export function ProductDetailClient({ product }: { product: CraftProduct }) {
                   activeImage === idx ? 'border-rust-600' : 'border-parchment-300 opacity-75 hover:opacity-100'
                 }`}
               >
-                <Image src={img} alt={`${product.name} angle ${idx + 1}`} width={160} height={160} sizes="80px" className="w-full h-full object-cover" />
+                <Image src={img} alt={`${product.name} angle ${idx + 1}`} width={160} height={160} sizes="80px" className="w-full h-full object-contain bg-[#0D0F18]" />
               </button>
             ))}
           </div>

@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { COLLECTOR_REVIEWS, CollectorReview } from '@/data/catalog';
+import { FullFrameImage } from './FullFrameImage';
 
 export function ReviewsSection() {
   const [reviews, setReviews] = useState<CollectorReview[]>(COLLECTOR_REVIEWS);
@@ -36,8 +36,8 @@ export function ReviewsSection() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">
         {reviews.map((rev) => (
           <div key={rev.id} className="workshop-card overflow-hidden flex flex-col">
-            <div className="aspect-[4/3] bg-parchment-200 border-b-[3px] border-comic-ink">
-              <Image src={rev.image} alt={rev.collector} width={800} height={600} sizes="(max-width: 768px) 100vw, 33vw" className="w-full h-full object-cover" />
+            <div className="aspect-[4/3] bg-[#0D0F18] border-b-[3px] border-comic-ink">
+              <FullFrameImage src={rev.image} alt={rev.collector} width={800} height={600} sizes="(max-width: 768px) 100vw, 33vw" />
             </div>
             <div className="p-5 space-y-3 flex-1 flex flex-col justify-between bg-parchment-50">
               <p className="text-sm text-iron-800 italic leading-relaxed">“{rev.quote}”</p>

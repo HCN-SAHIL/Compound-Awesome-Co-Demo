@@ -6,6 +6,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { LookbookSection } from '@/components/LookbookSection';
 import { DropEventBanner } from '@/components/DropEventBanner';
 import { HeroPanels } from '@/components/HeroPanels';
+import { FullFrameImage } from '@/components/FullFrameImage';
 
 export default function HomePage() {
   const featured = CRAFT_PRODUCTS.filter((p) => p.featured).slice(0, 3);
@@ -195,13 +196,13 @@ export default function HomePage() {
               className="workshop-card group overflow-hidden p-2 bg-parchment-50"
             >
               <div className="relative aspect-[4/3] overflow-hidden border-2 border-comic-ink">
-                <Image
+                <FullFrameImage
                   src={photo.src}
                   alt={photo.label}
                   width={400}
                   height={300}
                   sizes="(max-width: 640px) 50vw, 25vw"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
               <p className="pt-2 px-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-iron-900 truncate">
